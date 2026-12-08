@@ -1,8 +1,12 @@
 package workshop;
 
+import org.approvaltests.Approvals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
+
+import static java.lang.System.lineSeparator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,5 +49,26 @@ class WorkshopTest {
         assertTrue(lines.get(0).contains("Tiko s’est connecté"));
         assertTrue(lines.get(1).contains("Tiko a assemblé 1 train"));
         assertTrue(lines.get(2).contains("Tiko s’est déconnecté"));
+    }
+
+    @Test
+    void timeline_should_be_time_correct() throws InterruptedException {
+        workshop.login(LUMA);
+        Thread.sleep(1000);
+        workshop.repair(BRUM, "traîneau");
+        workshop.login(TIKO);
+        Thread.sleep(1000);
+        workshop.assemble(TIKO, 1, "train");
+        workshop.logout(TIKO);
+
+        Approvals.verify(formatedEvent());
+    }
+
+    private String formatedEvent() {
+        return String.join(lineSeparator(), workshop.events()
+                .stream()
+                .map(Object::toString)
+                .toList()
+        );
     }
 }
